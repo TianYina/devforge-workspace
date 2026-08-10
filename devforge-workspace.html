@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>应用开发工作台 · DevForge</title>
+<style>
+  :root{
+    --pri:#6366f1; --pri-d:#4f46e5; --pri-l:#eef2ff;
+    --ok:#10b981; --ok-l:#ecfdf5;
+    --warn:#f59e0b; --warn-l:#fffbeb;
+    --danger:#ef4444; --danger-l:#fef2f2;
+    --bg:#f6f7fb; --card:#fff; --text:#1e293b; --mut:#64748b; --line:#e6e8ef;
+    --shadow:0 1px 3px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.05);
+    --radius:14px;
+    --s-idea:#8b5cf6; --s-design:#6366f1; --s-coding:#0ea5e9; --s-test:#f59e0b; --s-pub:#10b981;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,textarea,select{font-family:inherit;font-size:16px}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px 16px 90px}
+  /* header */
+  header{position:sticky;top:0;z-index:50;background:rgba(246,247,251,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .hbar{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;color:var(--pri-d)}
+  .logo svg{width:26px;height:26px}
+  .hbar .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:9px;font-size:13px;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--text);transition:.15s}
+  .btn:hover{border-color:var(--pri);color:var(--pri-d)}
+  .btn svg{width:15px;height:15px}
+  .btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+  .btn.pri:hover{background:var(--pri-d);color:#fff}
+  .btn.sm{padding:6px 10px;font-size:12px}
+  .btn.danger{color:var(--danger)}
+  .btn.danger:hover{border-color:var(--danger);background:var(--danger-l)}
+  /* today section */
+  .today{background:linear-gradient(135deg,#fff,#eef2ff);border:1px solid #e0e7ff;border-radius:var(--radius);padding:16px;margin-top:14px;box-shadow:var(--shadow)}
+  .today h2{font-size:14px;color:var(--mut);font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:12px;letter-spacing:.5px}
+  .today h2 svg{width:16px;height:16px;color:var(--pri)}
+  .today-grid{display:grid;gap:8px}
+  .titem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+  .titem.over{border-color:#fecaca;background:var(--danger-l)}
+  .titem .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .titem .tmain{flex:1;min-width:0}
+  .titem .tt{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .titem .tsub{font-size:12px;color:var(--mut);margin-top:1px}
+  .titem.over .tsub{color:var(--danger)}
+  .titem .go{flex-shrink:0}
+  .today-empty{text-align:center;color:var(--mut);padding:14px;font-size:13px}
+  /* tabs */
+  .tabs{display:flex;gap:6px;margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px;position:sticky;top:62px;z-index:40}
+  .tab{flex:1;padding:9px 8px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+  .tab svg{width:15px;height:15px}
+  .tab.act{background:var(--pri);color:#fff}
+  .panel{display:none;margin-top:14px}
+  .panel.act{display:block;animation:fade .25s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  /* kanban */
+  .kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .kcol{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:120px}
+  .kcol h3{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:10px;color:var(--mut);letter-spacing:.3px}
+  .kcol h3 .cdot{width:8px;height:8px;border-radius:50%}
+  .kcol h3 .cnt{margin-left:auto;background:var(--bg);color:var(--mut);font-size:11px;padding:1px 7px;border-radius:10px;font-weight:700}
+  .kcard{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;cursor:grab;transition:.15s}
+  .kcard:hover{border-color:var(--pri);box-shadow:0 2px 8px rgba(99,102,241,.12)}
+  .kcard .kc-name{font-weight:700;font-size:14px;margin-bottom:3px}
+  .kcard .kc-desc{font-size:12px;color:var(--mut);margin-bottom:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .kcard .kc-meta{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .pbar{flex:1;height:5px;background:#e2e8f0;border-radius:3px;overflow:hidden}
+  .pbar i{display:block;height:100%;background:var(--pri);border-radius:3px}
+  .pct{font-size:11px;font-weight:700;color:var(--mut);min-width:28px;text-align:right}
+  .kcard .kc-act{display:flex;gap:4px;margin-top:7px}
+  .kcard .kc-act button{padding:3px 7px;font-size:11px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--mut)}
+  .kcard .kc-act button:hover{border-color:var(--pri);color:var(--pri-d)}
+  .kadd{width:100%;padding:8px;border:1px dashed var(--line);border-radius:10px;font-size:12px;color:var(--mut);background:transparent}
+  .kadd:hover{border-color:var(--pri);color:var(--pri-d)}
+  /* checkin */
+  .ci-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .ci-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+  .ci-card h3{font-size:13px;font-weight:700;color:var(--mut);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .streak{font-size:42px;font-weight:800;color:var(--pri-d);line-height:1}
+  .streak small{font-size:14px;color:var(--mut);font-weight:600}
+  .streak-sub{font-size:12px;color:var(--mut);margin-top:4px}
+  .today-check{display:flex;flex-direction:column;gap:10px}
+  .today-check .did{font-weight:700;font-size:14px}
+  .today-check textarea{width:100%;min-height:54px;resize:vertical;padding:9px;border:1px solid var(--line);border-radius:9px;font-size:14px}
+  .min-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+  .min-row input{width:70px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;text-align:center}
+  .heat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+  .heat h3{font-size:13px;font-weight:700;color:var(--mut);margin-bottom:12px}
+  .heat-svg{overflow-x:auto;padding-bottom:4px}
+  .heat-legend{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mut);margin-top:8px;justify-content:flex-end}
+  .heat-legend i{display:inline-block;width:11px;height:11px;border-radius:2px}
+  .goal-set{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--mut)}
+  .goal-set input{width:50px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;text-align:center;font-size:13px}
+  /* milestones */
+  .ms-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .ms-fil{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--mut)}
+  .ms-fil.act{background:var(--pri);color:#fff;border-color:var(--pri)}
+  .ms-list{display:grid;gap:8px}
+  .ms-item{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;align-items:center;gap:10px}
+  .ms-item.done{opacity:.6}
+  .ms-item.over:not(.done){border-color:#fecaca;background:var(--danger-l)}
+  .ms-check{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .ms-check:hover{border-color:var(--pri)}
+  .ms-item.done .ms-check{background:var(--ok);border-color:var(--ok)}
+  .ms-check svg{width:13px;height:13px;color:#fff;display:none}
+  .ms-item.done .ms-check svg{display:block}
+  .ms-body{flex:1;min-width:0}
+  .ms-ttl{font-weight:600;font-size:14px}
+  .ms-item.done .ms-ttl{text-decoration:line-through;color:var(--mut)}
+  .ms-sub{font-size:12px;color:var(--mut);margin-top:2px}
+  .ms-due{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--bg);color:var(--mut);flex-shrink:0}
+  .ms-due.over{background:var(--danger);color:#fff}
+  .ms-due.today{background:var(--warn);color:#fff}
+  .ms-due.soon{background:var(--warn-l);color:var(--warn)}
+  .ms-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .ms-add select,.ms-add input{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff}
+  .ms-add input[type=text]{flex:1;min-width:140px}
+  .ms-add input[type=date]{min-width:130px}
+  /* modal */
+  .mask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+  .mask.show{display:flex}
+  .modal{background:#fff;border-radius:16px;padding:20px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal h3{font-size:17px;margin-bottom:14px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:4px}
+  .field input,.field textarea,.field select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:14px}
+  .field textarea{min-height:60px;resize:vertical}
+  .modal-act{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+  .prio-row{display:flex;gap:6px}
+  .prio-row button{flex:1;padding:7px;border:1px solid var(--line);border-radius:8px;font-size:12px;font-weight:600}
+  .prio-row button.act{background:var(--pri);color:#fff;border-color:var(--pri)}
+  /* toast */
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e293b;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:200;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.ok{background:var(--ok)}
+  /* backup tip */
+  .bktip{background:var(--warn-l);border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:9px 12px;font-size:12px;margin-top:12px;display:none}
+  /* mobile */
+  @media(max-width:768px){
+    .wrap{padding:12px 12px 80px}
+    .kanban{grid-template-columns:1fr;gap:8px}
+    .kcol{min-height:auto}
+    .ci-grid{grid-template-columns:1fr}
+    .hbar .btn span{display:none}
+    .hbar .btn{padding:9px}
+    .tabs{position:sticky;top:56px}
+    .tab{font-size:12px;padding:8px 4px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/><path d="M8 13l3 3 5-6" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      DevForge · 应用开发工作台
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" onclick="exportJSON()"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>导出备份</span></button>
+    <button class="btn" onclick="document.getElementById('imp').click()"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21V9m0 0l-4 4m4-4l4 4M5 3h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>导入恢复</span></button>
+    <input type="file" id="imp" accept="application/json" style="display:none" onchange="importJSON(event)">
+    <button class="btn danger" onclick="confirmClear()"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4h8v2m-7 0v14h6V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>清空</span></button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- TODAY -->
+  <section class="today">
+    <h2><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>今天要处理</h2>
+    <div class="today-grid" id="todayGrid"></div>
+    <div class="bktip" id="bkTip">数据已积累 <b id="bkCnt">0</b> 条，建议导出备份防丢失。</div>
+  </section>
+
+  <!-- TABS -->
+  <nav class="tabs">
+    <button class="tab act" data-tab="kb" onclick="switchTab('kb')"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/></svg>项目看板</button>
+    <button class="tab" data-tab="ci" onclick="switchTab('ci')"><svg viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>每日打卡</button>
+    <button class="tab" data-tab="ms" onclick="switchTab('ms')"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16l-7-3-7 3V4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>里程碑</button>
+  </nav>
+
+  <!-- KANBAN -->
+  <section class="panel act" id="p-kb">
+    <div class="kanban" id="kanban"></div>
+  </section>
+
+  <!-- CHECKIN -->
+  <section class="panel" id="p-ci">
+    <div class="ci-grid">
+      <div class="ci-card">
+        <h3><svg viewBox="0 0 24 24" fill="none" style="width:15px;height:15px;color:var(--pri)"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>连续打卡</h3>
+        <div class="streak" id="streakNum">0<small> 天</small></div>
+        <div class="streak-sub" id="streakSub">今天还没打卡哦，写一行开发日志开始吧</div>
+        <div class="goal-set">每日目标 <input type="number" id="goalMin" min="5" step="5" onchange="saveGoal(this.value)"> 分钟</div>
+      </div>
+      <div class="ci-card">
+        <h3><svg viewBox="0 0 24 24" fill="none" style="width:15px;height:15px;color:var(--ok)"><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>今日打卡</h3>
+        <div class="today-check">
+          <div class="did" id="todayStatus">还未打卡</div>
+          <textarea id="ciNote" placeholder="今天做了什么？比如：完成了文案助手首页UI" onfocus="this.style.borderColor='var(--pri)'"></textarea>
+          <div class="min-row">开发时长 <input type="number" id="ciMin" min="0" step="5" value="30"> 分钟</div>
+          <button class="btn pri" onclick="checkin()" style="align-self:flex-start"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>打卡</button>
+        </div>
+      </div>
+    </div>
+    <div class="heat">
+      <h3>开发热力图（最近 13 周）</h3>
+      <div class="heat-svg" id="heatSvg"></div>
+      <div class="heat-legend">少 <i style="background:#ebedf0"></i><i style="background:#c7d2fe"></i><i style="background:#a5b4fc"></i><i style="background:#818cf8"></i><i style="background:#6366f1"></i> 多</div>
+    </div>
+  </section>
+
+  <!-- MILESTONES -->
+  <section class="panel" id="p-ms">
+    <div class="ms-bar" id="msFilter"></div>
+    <div class="ms-list" id="msList"></div>
+    <div class="ms-add">
+      <select id="msApp"></select>
+      <input type="text" id="msTitle" placeholder="里程碑标题（如：完成登录页UI）">
+      <input type="date" id="msDue">
+      <button class="btn pri sm" onclick="addMs()">+ 添加里程碑</button>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: add/edit app -->
+<div class="mask" id="appMask">
+  <div class="modal">
+    <h3 id="appMaskTitle">新建小应用</h3>
+    <div class="field"><label>应用名称</label><input id="appName" placeholder="如：小红书文案助手"></div>
+    <div class="field"><label>一句话描述</label><textarea id="appDesc" placeholder="这个应用解决什么问题？"></textarea></div>
+    <div class="field"><label>当前阶段</label><select id="appStage">
+      <option value="idea">💡 灵感</option>
+      <option value="design">🎨 设计中</option>
+      <option value="coding">⌨️ 编码中</option>
+      <option value="test">🧪 测试</option>
+      <option value="pub">🚀 已发布</option>
+    </select></div>
+    <div class="field"><label>进度 %</label><input type="number" id="appProg" min="0" max="100" value="0"></div>
+    <div class="field"><label>优先级</label>
+      <div class="prio-row" id="prioRow">
+        <button data-p="low">P2 低</button>
+        <button data-p="mid" class="act">P1 中</button>
+        <button data-p="high">P0 高</button>
+      </div>
+    </div>
+    <div class="modal-act">
+      <button class="btn" onclick="closeMask('appMask')">取消</button>
+      <button class="btn pri" onclick="saveApp()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: confirm clear -->
+<div class="mask" id="clrMask">
+  <div class="modal">
+    <h3>确认清空所有数据？</h3>
+    <p style="color:var(--mut);font-size:13px;margin-bottom:8px">这将删除所有应用、里程碑和打卡记录，<b style="color:var(--danger)">不可恢复</b>。<br>建议先导出备份。</p>
+    <div class="modal-act">
+      <button class="btn" onclick="closeMask('clrMask')">取消</button>
+      <button class="btn danger" style="background:var(--danger);color:#fff;border-color:var(--danger)" onclick="doClear()">确认清空</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PFX='wb_appdev_';
+const STAGES=[
+  {k:'idea',t:'灵感',c:'var(--s-idea)'},
+  {k:'design',t:'设计中',c:'var(--s-design)'},
+  {k:'coding',t:'编码中',c:'var(--s-coding)'},
+  {k:'test',t:'测试',c:'var(--s-test)'},
+  {k:'pub',t:'已发布',c:'var(--s-pub)'}
+];
+let state={apps:[],ms:[],ci:[],goal:30};
+let curPrio='mid', editAppId=null, msFilter='all';
+
+function load(){
+  try{state=JSON.parse(localStorage.getItem(PFX+'state'))||state}catch(e){}
+  if(!state.apps||!state.apps.length){seed();}
+  if(!state.ci)state.ci=[];
+  if(!state.ms)state.ms=[];
+  if(!state.goal)state.goal=30;
+}
+function save(){localStorage.setItem(PFX+'state',JSON.stringify(state));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtD(s){const m=s.slice(5).replace('-','月');return m+'月';}
+
+function seed(){
+  state.apps=[
+    {id:uid(),name:'小红书文案助手',desc:'输入产品卖点，一键生成爆款口播文案',stage:'coding',progress:60,priority:'high',createdAt:'2026-07-25'},
+    {id:uid(),name:'口播提词器',desc:'大字号滚动提词，支持调速和倒计时',stage:'design',progress:20,priority:'mid',createdAt:'2026-08-01'},
+    {id:uid(),name:'待业日历',desc:'记录待业日常，把焦虑变成可量化的进度',stage:'idea',progress:0,priority:'mid',createdAt:'2026-08-08'},
+    {id:uid(),name:'喝水提醒',desc:'定时提醒喝水，简单实用的小工具',stage:'pub',progress:100,priority:'low',createdAt:'2026-07-10'}
+  ];
+  // milestones: 1 overdue, 1 today, others future
+  const a0=state.apps[0].id,a1=state.apps[1].id,a2=state.apps[2].id;
+  state.ms=[
+    {id:uid(),appId:a0,title:'完成文案助手首页UI',done:true,due:'2026-08-05'},
+    {id:uid(),appId:a0,title:'文案生成API对接',done:false,due:'2026-08-08'},   // overdue
+    {id:uid(),appId:a1,title:'提词器原型设计稿',done:false,due:'2026-08-10'},  // today
+    {id:uid(),appId:a2,title:'待业日历需求文档',done:false,due:'2026-08-12'},
+    {id:uid(),appId:a0,title:'文案助手多模板支持',done:false,due:'2026-08-15'}
+  ];
+  // checkins: build a streak ending a few days pattern
+  const dstr=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  state.ci=[
+    {date:dstr(6),note:'调研了几个文案类竞品',min:45},
+    {date:dstr(5),note:'画了文案助手信息架构图',min:60},
+    {date:dstr(4),note:'',min:30},
+    {date:dstr(3),note:'开始写首页UI',min:90},
+    {date:dstr(2),note:'首页UI完成80%',min:75},
+    {date:dstr(1),note:'微调首页样式',min:40}
+  ];
+  state.goal=30;
+  save();
+}
+
+/* ---- TABS ---- */
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('act',b.dataset.tab===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('act'));
+  document.getElementById('p-'+t).classList.add('act');
+  if(t==='ci')renderHeat();
+}
+
+/* ---- TODAY ---- */
+function renderToday(){
+  const t=todayStr();
+  const todays=[],overdues=[];
+  state.ms.forEach(m=>{
+    if(m.done)return;
+    const app=state.apps.find(a=>a.id===m.appId);
+    if(m.due<t)overdues.push({...m,app});
+    else if(m.due===t)todays.push({...m,app});
+  });
+  const checkedToday=state.ci.some(c=>c.date===t);
+  const g=document.getElementById('todayGrid');
+  let html='';
+  if(!checkedToday){
+    html+='<div class="titem" style="border-color:#fde68a;background:var(--warn-l)"><div class="dot" style="background:var(--warn)"></div><div class="tmain"><div class="tt">今日尚未打卡</div><div class="tsub">写一行开发日志，保住连续天数</div></div><button class="btn pri sm go" onclick="switchTab(\'ci\')">去打卡</button></div>';
+  }
+  overdues.forEach(m=>{
+    html+='<div class="titem over"><div class="dot" style="background:var(--danger)"></div><div class="tmain"><div class="tt">'+esc(m.title)+'</div><div class="tsub">逾期 · '+(m.app?m.app.name:'')+' · 截止 '+m.due+'</div></div><button class="btn sm go" onclick="quickDone(\''+m.id+'\')">完成</button></div>';
+  });
+  todays.forEach(m=>{
+    html+='<div class="titem"><div class="dot" style="background:var(--warn)"></div><div class="tmain"><div class="tt">'+esc(m.title)+'</div><div class="tsub">今天 · '+(m.app?m.app.name:'')+'</div></div><button class="btn sm go" onclick="quickDone(\''+m.id+'\')">完成</button></div>';
+  });
+  if(overdues.length===0&&todays.length===0&&checkedToday){
+    html+='<div class="today-empty">今天没有逾期或待办项，保持节奏！可以去做新进展 🎯</div>';
+  }
+  g.innerHTML=html;
+  // backup tip
+  const total=state.apps.length+state.ms.length+state.ci.length;
+  const tip=document.getElementById('bkTip');
+  if(total>=30){tip.style.display='block';document.getElementById('bkCnt').textContent=total;}
+  else tip.style.display='none';
+}
+function quickDone(mid){
+  const m=state.ms.find(x=>x.id===mid);
+  if(m){m.done=true;save();renderAll();toast('已标记完成 ✓','ok');}
+}
+
+/* ---- KANBAN ---- */
+function renderKanban(){
+  const k=document.getElementById('kanban');
+  k.innerHTML=STAGES.map(s=>{
+    const cards=state.apps.filter(a=>a.stage===s.k);
+    let ch=cards.map(a=>cardHtml(a)).join('');
+    return '<div class="kcol"><h3><span class="cdot" style="background:'+s.c+'"></span>'+s.t+'<span class="cnt">'+cards.length+'</span></h3>'+ch+'<button class="kadd" onclick="openAppMask(null,\''+s.k+'\')">+ 添加</button></div>';
+  }).join('');
+}
+function cardHtml(a){
+  return '<div class="kcard"><div class="kc-name">'+esc(a.name)+'</div><div class="kc-desc">'+esc(a.desc||'')+'</div><div class="kc-meta"><div class="pbar"><i style="width:'+a.progress+'%"></i></div><span class="pct">'+a.progress+'%</span></div><div class="kc-act">'+
+    moveBtns(a)+
+    '<button onclick="editApp(\''+a.id+'\')">编辑</button>'+
+    '<button onclick="delApp(\''+a.id+'\')">删除</button></div></div>';
+}
+function moveBtns(a){
+  const i=STAGES.findIndex(s=>s.k===a.stage);
+  let b='';
+  if(i>0)b+='<button onclick="moveApp(\''+a.id+'\',-1)">← '+STAGES[i-1].t+'</button>';
+  if(i<STAGES.length-1)b+='<button onclick="moveApp(\''+a.id+'\',1)">'+STAGES[i+1].t+' →</button>';
+  return b;
+}
+function moveApp(id,dir){
+  const a=state.apps.find(x=>x.id===id);if(!a)return;
+  const i=STAGES.findIndex(s=>s.k===a.stage);
+  const ni=i+dir;if(ni<0||ni>=STAGES.length)return;
+  a.stage=STAGES[ni].k;
+  if(a.stage==='pub')a.progress=100;
+  else if(a.progress===100&&a.stage!=='pub')a.progress=90;
+  save();renderAll();
+}
+function openAppMask(id,stage){
+  editAppId=id;
+  document.getElementById('appMaskTitle').textContent=id?'编辑应用':'新建小应用';
+  if(id){
+    const a=state.apps.find(x=>x.id===id);
+    document.getElementById('appName').value=a.name;
+    document.getElementById('appDesc').value=a.desc||'';
+    document.getElementById('appStage').value=a.stage;
+    document.getElementById('appProg').value=a.progress;
+    curPrio=a.priority;
+  }else{
+    document.getElementById('appName').value='';
+    document.getElementById('appDesc').value='';
+    document.getElementById('appStage').value=stage||'idea';
+    document.getElementById('appProg').value=0;
+    curPrio='mid';
+  }
+  document.querySelectorAll('#prioRow button').forEach(b=>b.classList.toggle('act',b.dataset.p===curPrio));
+  document.getElementById('appMask').classList.add('show');
+}
+function editApp(id){openAppMask(id,null);}
+function delApp(id){
+  if(!confirm('删除此应用及其里程碑？'))return;
+  state.apps=state.apps.filter(a=>a.id!==id);
+  state.ms=state.ms.filter(m=>m.appId!==id);
+  save();renderAll();toast('已删除');
+}
+function saveApp(){
+  const name=document.getElementById('appName').value.trim();
+  if(!name){toast('请填应用名称');return;}
+  const data={
+    name,desc:document.getElementById('appDesc').value.trim(),
+    stage:document.getElementById('appStage').value,
+    progress:Math.max(0,Math.min(100,parseInt(document.getElementById('appProg').value)||0)),
+    priority:curPrio
+  };
+  if(editAppId){Object.assign(state.apps.find(a=>a.id===editAppId),data);}
+  else{state.apps.push({id:uid(),...data,createdAt:todayStr()});}
+  save();closeMask('appMask');renderAll();toast('已保存','ok');
+}
+
+/* ---- CHECKIN ---- */
+function renderCheckin(){
+  const t=todayStr();
+  const today=state.ci.find(c=>c.date===t);
+  document.getElementById('todayStatus').textContent=today?'今日已打卡 ✓':'还未打卡';
+  document.getElementById('ciNote').value=today?today.note:'';
+  document.getElementById('ciMin').value=today?today.min:30;
+  document.getElementById('goalMin').value=state.goal;
+  // streak
+  let streak=0;
+  const dates=new Set(state.ci.map(c=>c.date));
+  let cur=new Date();
+  // if not checked today, streak counts up to yesterday
+  if(!dates.has(t))cur.setDate(cur.getDate()-1);
+  for(;;){
+    const ds=cur.getFullYear()+'-'+String(cur.getMonth()+1).padStart(2,'0')+'-'+String(cur.getDate()).padStart(2,'0');
+    if(dates.has(ds)){streak++;cur.setDate(cur.getDate()-1);}
+    else break;
+  }
+  document.getElementById('streakNum').innerHTML=streak+'<small> 天</small>';
+  const sub=document.getElementById('streakSub');
+  if(dates.has(t))sub.textContent='今天已打卡，连续 '+streak+' 天，保持住！';
+  else if(streak>0)sub.textContent='已连续 '+streak+' 天，今天别忘了打卡保住进度！';
+  else sub.textContent='今天还没打卡哦，写一行开发日志开始吧';
+}
+function checkin(){
+  const t=todayStr();
+  const note=document.getElementById('ciNote').value.trim();
+  const min=parseInt(document.getElementById('ciMin').value)||0;
+  if(min<=0){toast('请填开发时长');return;}
+  const ex=state.ci.find(c=>c.date===t);
+  if(ex){ex.note=note;ex.min=min;}
+  else state.ci.push({date:t,note,min});
+  save();renderAll();toast('打卡成功！连续打卡 +1 🔥','ok');
+}
+function saveGoal(v){state.goal=parseInt(v)||30;save();}
+function renderHeat(){
+  const box=document.getElementById('heatSvg');
+  const dates={};state.ci.forEach(c=>dates[c.date]=(dates[c.date]||0)+c.min);
+  const weeks=13,cell=13,gap=3;
+  const today=new Date();today.setHours(0,0,0,0);
+  // find Sunday of current week (start day = Sunday)
+  const start=new Date(today);start.setDate(today.getDate()-((weeks-1)*7+today.getDay()));
+  const w=weeks*(cell+gap)+24, h=7*(cell+gap)+gap;
+  let rects='';
+  for(let w_=0;w_<weeks;w_++){
+    for(let d=0;d<7;d++){
+      const dt=new Date(start);dt.setDate(start.getDate()+w_*7+d);
+      if(dt>today)continue;
+      const ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+      const v=dates[ds]||0;
+      let fill='#ebedf0';
+      if(v>=90)fill='#6366f1';else if(v>=60)fill='#818cf8';else if(v>=30)fill='#a5b4fc';else if(v>0)fill='#c7d2fe';
+      const x=24+w_*(cell+gap), y=gap+d*(cell+gap);
+      rects+='<rect x="'+x+'" y="'+y+'" width="'+cell+'" height="'+cell+'" rx="2.5" fill="'+fill+'"><title>'+ds+(v?' · '+v+'分钟':'')+'</title></rect>';
+    }
+  }
+  const days=['日','一','二','三','四','五','六'];
+  let labels='';
+  [1,3,5].forEach(d=>{labels+='<text x="0" y="'+(gap+d*(cell+gap)+10)+'" font-size="9" fill="#94a3b8">'+days[d]+'</text>';});
+  box.innerHTML='<svg width="100%" viewBox="0 0 '+w+' '+(h+gap)+'" preserveAspectRatio="xMinYMid">'+labels+rects+'</svg>';
+}
+
+/* ---- MILESTONES ---- */
+function renderMsFilter(){
+  const f=document.getElementById('msFilter');
+  let h='<button class="ms-fil '+(msFilter==='all'?'act':'')+'" onclick="setMsFilter(\'all\')">全部</button>';
+  state.apps.forEach(a=>{h+='<button class="ms-fil '+(msFilter===a.id?'act':'')+'" onclick="setMsFilter(\''+a.id+'\')">'+esc(a.name)+'</button>';});
+  f.innerHTML=h;
+  // app select
+  document.getElementById('msApp').innerHTML=state.apps.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join('');
+  document.getElementById('msDue').value=todayStr();
+}
+function setMsFilter(id){msFilter=id;renderMs();}
+function renderMs(){
+  renderMsFilter();
+  const t=todayStr();
+  let list=state.ms.slice();
+  if(msFilter!=='all')list=list.filter(m=>m.appId===msFilter);
+  list.sort((a,b)=>(a.done-b.done)||(a.due<b.due?-1:1));
+  const el=document.getElementById('msList');
+  if(!list.length){el.innerHTML='<div style="text-align:center;color:var(--mut);padding:30px;font-size:13px">还没有里程碑，添加一个开始拆解任务吧</div>';return;}
+  el.innerHTML=list.map(m=>{
+    const app=state.apps.find(a=>a.id===m.appId);
+    let cls='ms-item'+(m.done?' done':'');
+    let dueCls='ms-due',dueTxt=m.due;
+    if(!m.done){if(m.due<t){cls+=' over';dueCls+=' over';dueTxt='逾期 '+m.due.slice(5);}else if(m.due===t){dueCls+=' today';dueTxt='今天';}else if(m.due<=addDays(t,3))dueCls+=' soon';}
+    return '<div class="'+cls+'"><div class="ms-check" onclick="toggleMs(\''+m.id+'\')"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ms-body"><div class="ms-ttl">'+esc(m.title)+'</div><div class="ms-sub">'+(app?esc(app.name):'已删除')+' · 截止 '+m.due+'</div></div><span class="'+dueCls+'">'+dueTxt+'</span></div>';
+  }).join('');
+}
+function addDays(s,n){const d=new Date(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function toggleMs(id){const m=state.ms.find(x=>x.id===id);if(m){m.done=!m.done;save();renderAll();}}
+function addMs(){
+  const appId=document.getElementById('msApp').value;
+  const title=document.getElementById('msTitle').value.trim();
+  const due=document.getElementById('msDue').value;
+  if(!title){toast('请填里程碑标题');return;}
+  if(!due){toast('请选截止日期');return;}
+  state.ms.push({id:uid(),appId,title,done:false,due});
+  document.getElementById('msTitle').value='';
+  save();renderAll();toast('里程碑已添加','ok');
+}
+
+/* ---- BACKUP ---- */
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='devforge-backup-'+todayStr()+'.json';
+  a.click();
+  toast('备份已导出','ok');
+}
+function importJSON(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d.apps)throw 0;
+      state=Object.assign({apps:[],ms:[],ci:[],goal:30},d);
+      save();renderAll();toast('导入成功 ✓','ok');
+    }catch(err){toast('导入失败：文件格式不对');}
+    e.target.value='';
+  };
+  r.readAsText(f);
+}
+function confirmClear(){document.getElementById('clrMask').classList.add('show');}
+function doClear(){
+  localStorage.removeItem(PFX+'state');
+  state={apps:[],ms:[],ci:[],goal:30};
+  closeMask('clrMask');renderAll();toast('已清空');
+}
+
+/* ---- UTIL ---- */
+function closeMask(id){document.getElementById(id).classList.remove('show');}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let toastT;
+function toast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show'+(type==='ok'?' ok':'');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast',2200);
+}
+document.querySelectorAll('#prioRow button').forEach(b=>b.onclick=()=>{curPrio=b.dataset.p;document.querySelectorAll('#prioRow button').forEach(x=>x.classList.toggle('act',x===b));});
+document.querySelectorAll('.mask').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show');}));
+
+function renderAll(){
+  renderToday();
+  renderKanban();
+  renderCheckin();
+  renderMs();
+}
+load();
+renderAll();
+renderHeat();
+</script>
+</body>
+</html>
